@@ -1,3 +1,14 @@
+import { Resend } from 'resend';
+import { render } from '@react-email/render';
+import * as React from 'react';
+import { DepartmentNotification } from './templates/DepartmentNotification';
+import { CitizenConfirmation } from './templates/CitizenConfirmation';
+import { StatusUpdate } from './templates/StatusUpdate';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const FROM = 'FNSB Community Reporter <noreply@fnsb-reporter.vercel.app>';
+
 export interface DepartmentNotificationPayload {
   referenceNumber: string;
   category: string;
@@ -29,14 +40,44 @@ export interface StatusUpdatePayload {
   submitterName: string;
 }
 
-export async function sendDepartmentNotification(_payload: DepartmentNotificationPayload): Promise<void> {
-  // Implemented in Task 4
+export async function sendDepartmentNotification(payload: DepartmentNotificationPayload): Promise<void> {
+  const html = await render(
+    React.createElement(DepartmentNotification, {
+      ...payload,
+      timestamp: new Date().toISOString(),
+    })
+  );
+
+  await resend.emails.send({
+    from: FROM,
+    to: payload.departmentEmail,
+    subject: `[${payload.referenceNumber}] New Report: ${payload.category} — ${payload.subcategory}`,
+    html,
+  });
 }
 
-export async function sendCitizenConfirmation(_payload: CitizenConfirmationPayload): Promise<void> {
-  // Implemented in Task 4
+export async function sendCitizenConfirmation(payload: CitizenConfirmationPayload): Promise<void> {
+  const html = await render(
+    React.createElement(CitizenConfirmation, payload)
+  );
+
+  await resend.emails.send({
+    from: FROM,
+    to: payload.submitterEmail,
+    subject: `Your FNSB report has been received — ${payload.referenceNumber}`,
+    html,
+  });
 }
 
-export async function sendStatusUpdate(_payload: StatusUpdatePayload): Promise<void> {
-  // Implemented in Task 4
+export async function sendStatusUpdate(payload: StatusUpdatePayload): Promise<void> {
+  const html = await render(
+    React.createElement(StatusUpdate, payload)
+  );
+
+  await resend.emails.send({
+    from: FROM,
+    to: payload.submitterEmail,
+    subject: `Update on your FNSB report ${payload.referenceNumber}`,
+    html,
+  });
 }
