@@ -66,7 +66,7 @@ export default function FeedMap({ issues }: Props) {
         document.head.appendChild(script);
       } else {
         // Script loading but not yet ready — set callback
-        (window as any).__gm_init = initMap;
+        (window as any).__gm_init_feed = initMap;
       }
     }
   }, [issues]);

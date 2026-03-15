@@ -1,15 +1,15 @@
-import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import AdminPanel from '@/components/admin/AdminPanel';
 
 export default async function AdminPage() {
-  const supabase = await createClient();
+  const serviceClient = createServiceClient();
 
   const [{ data: issues }, { data: departments }] = await Promise.all([
-    supabase
+    serviceClient
       .from('issues')
       .select('id, reference_number, category, subcategory, description, location_address, location_lat, location_lng, photo_urls, submitter_name, submitter_email, submitter_phone, status, admin_notes, routed_to, routed_email, is_state_road, created_at, updated_at')
       .order('created_at', { ascending: false }),
-    supabase
+    serviceClient
       .from('departments')
       .select('*')
       .order('category'),

@@ -27,10 +27,9 @@ CREATE POLICY "Anyone can read issues"
   ON issues FOR SELECT
   USING (TRUE);
 
--- issues: authenticated users can insert (also anonymous via service role in server action)
-CREATE POLICY "Service role can insert issues"
-  ON issues FOR INSERT
-  WITH CHECK (TRUE);
+-- Note: All inserts go through Server Actions using the service role key.
+-- The service role bypasses RLS entirely, so no INSERT policy is needed.
+-- Anonymous/public inserts via the anon key are intentionally NOT allowed.
 
 -- issues: admins can update status + admin_notes
 CREATE POLICY "Admins can update issues"

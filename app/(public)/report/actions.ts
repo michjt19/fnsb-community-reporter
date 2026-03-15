@@ -9,6 +9,7 @@ import { sendDepartmentNotification, sendCitizenConfirmation } from '@/lib/resen
 export async function submitIssue(
   formData: FormData
 ): Promise<{ referenceNumber?: string; error?: string }> {
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const category = formData.get('category') as string;
   const subcategory = formData.get('subcategory') as string;
   const description = formData.get('description') as string;
@@ -25,6 +26,9 @@ export async function submitIssue(
   }
   if (description.trim().length < 20) {
     return { error: 'Description must be at least 20 characters.' };
+  }
+  if (description.trim().length > 5000) {
+    return { error: 'Description must be 5,000 characters or fewer.' };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submitterEmail)) {
     return { error: 'Invalid email address.' };
@@ -97,7 +101,17 @@ export async function submitIssue(
   }
 
   for (const file of photoFiles) {
-    const ext = file.name.split('.').pop() ?? 'jpg';
+    // Allowlist file types server-side — never trust browser-supplied type
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    const ext = (file.name.split('.').pop() ?? '').toLowerCase();
+
+    if (!ALLOWED_TYPES.includes(file.type) || !ALLOWED_EXTENSIONS.includes(ext)) {
+      continue; // Skip disallowed file types silently
+    }
+
+    if (file.size > MAX_FILE_SIZE) continue;
+
     const path = `${issue.id}/${Date.now()}.${ext}`;
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from('issue-photos')

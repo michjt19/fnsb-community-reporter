@@ -29,6 +29,11 @@ export async function updateIssueStatus(
 
   if (!profile?.is_admin) return { error: 'Not authorized' };
 
+  const ALLOWED_STATUSES = ['submitted', 'in_progress', 'resolved'];
+  if (!ALLOWED_STATUSES.includes(payload.newStatus)) {
+    return { error: 'Invalid status value' };
+  }
+
   // Update issue
   const serviceClient = createServiceClient();
   const { error: updateError } = await serviceClient
@@ -79,6 +84,13 @@ export async function saveDepartments(
     .single();
 
   if (!profile?.is_admin) return { error: 'Not authorized' };
+
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  for (const dep of departments) {
+    if (dep.email && !EMAIL_REGEX.test(dep.email)) {
+      return { error: `Invalid email format for department: ${dep.name}` };
+    }
+  }
 
   const serviceClient = createServiceClient();
 
