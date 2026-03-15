@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { Suspense } from 'react';
 import FeedView from '@/components/feed/FeedView';
+import Nav from '@/components/ui/Nav';
 
 interface Props {
   searchParams: Promise<{ category?: string; status?: string }>;
@@ -23,6 +24,7 @@ export default async function FeedPage({ searchParams }: Props) {
 
   return (
     <div className="min-h-screen bg-surface">
+      <Nav />
       <div className="bg-primary text-white px-4 py-5">
         <div className="max-w-4xl mx-auto">
           <p className="text-sm opacity-75 mb-1">Fairbanks North Star Borough</p>

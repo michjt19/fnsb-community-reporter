@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import StatusBadge from '@/components/ui/StatusBadge';
 import ReferenceChip from '@/components/ui/ReferenceChip';
+import Nav from '@/components/ui/Nav';
 
 interface Props {
   params: Promise<{ ref: string }>;
@@ -34,6 +35,7 @@ export default async function TrackPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-surface">
+      <Nav />
       {/* Header */}
       <div className="bg-primary text-white px-4 py-5">
         <div className="max-w-2xl mx-auto">
