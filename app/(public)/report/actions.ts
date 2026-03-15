@@ -1,6 +1,7 @@
 'use server';
 
 import { createServiceClient } from '@/lib/supabase/service';
+import { createClient as createServerClient } from '@/lib/supabase/server';
 import { isStateHighway } from '@/lib/routing/stateHighways';
 import { lookupDepartment, lookupAlaskaDOT } from '@/lib/routing/lookup';
 import { sendDepartmentNotification, sendCitizenConfirmation } from '@/lib/resend/send';
@@ -30,6 +31,10 @@ export async function submitIssue(
   }
 
   const supabase = createServiceClient();
+
+  const authClient = await createServerClient();
+  const { data: { user } } = await authClient.auth.getUser();
+  const userId = user?.id ?? null;
 
   // 2. Detect state highway
   const isStateRoad = isStateHighway(locationAddress);
@@ -74,6 +79,7 @@ export async function submitIssue(
       routed_email: department.email,
       is_state_road: isStateRoad,
       status: 'submitted',
+      user_id: userId,
     })
     .select('id')
     .single();
